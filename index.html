@@ -1,0 +1,2072 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartTolem — AI для управления платежами</title>
+<meta name="description" content="SmartTolem — AI-помощник для строительных компаний. Контроль задолженностей, платежей и работы с поставщиками.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+:root {
+    --bg: #050b16;
+    --bg2: #091426;
+    --card: #0d1b2e;
+    --card2: #10233a;
+    --cyan: #20d9f2;
+    --blue: #3988ff;
+    --green: #35e0b0;
+    --white: #f5f9ff;
+    --text: #d8e4f2;
+    --muted: #a6b7cb;
+    --border: rgba(117, 174, 220, .17);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 85px;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+button, input, textarea {
+    font: inherit;
+}
+
+button, a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* Фоновое оформление */
+
+.background-effects {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 15% 15%, rgba(20, 118, 180, .16), transparent 38%),
+        radial-gradient(ellipse at 85% 65%, rgba(0, 198, 210, .10), transparent 38%),
+        linear-gradient(135deg, #050b16, #071324 55%, #06101d);
+}
+
+.background-effects::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: .15;
+    background-image:
+        linear-gradient(rgba(110, 180, 220, .12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110, 180, 220, .12) 1px, transparent 1px);
+    background-size: 55px 55px;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+.orb {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: .15;
+    animation: orbMove 12s ease-in-out infinite alternate;
+}
+
+.orb.one {
+    background: #078bff;
+    top: 5%;
+    left: -180px;
+}
+
+.orb.two {
+    background: #00e5c0;
+    right: -180px;
+    top: 45%;
+    animation-delay: -5s;
+}
+
+.orb.three {
+    background: #2462dc;
+    bottom: -250px;
+    left: 35%;
+    animation-delay: -8s;
+}
+
+@keyframes orbMove {
+    from { transform: translate(0, 0) scale(.9); }
+    to { transform: translate(80px, 70px) scale(1.25); }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 10px rgba(32, 217, 242, .12); }
+    50% { box-shadow: 0 0 30px rgba(32, 217, 242, .32); }
+}
+
+@keyframes shine {
+    from { background-position: -200% center; }
+    to { background-position: 200% center; }
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes blink {
+    50% { opacity: .35; }
+}
+
+/* Общие элементы */
+
+.container {
+    width: min(1160px, calc(100% - 44px));
+    margin: auto;
+}
+
+.section {
+    padding: 105px 0;
+    position: relative;
+}
+
+.section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--cyan);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+}
+
+.section-label::before {
+    content: "";
+    width: 23px;
+    height: 1px;
+    background: var(--cyan);
+}
+
+.section-title {
+    color: var(--white);
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.16;
+    letter-spacing: -1.8px;
+    font-weight: 800;
+    max-width: 750px;
+}
+
+.section-description {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.8;
+    max-width: 650px;
+    margin-top: 20px;
+}
+
+.accent {
+    color: var(--cyan);
+}
+
+.gradient-text {
+    background: linear-gradient(100deg, #27dff4, #55a4ff, #46e8c1);
+    background-size: 200% auto;
+    color: transparent;
+    background-clip: text;
+    -webkit-background-clip: text;
+    animation: shine 6s linear infinite;
+}
+
+.btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    border: 1px solid transparent;
+    transition: .3s ease;
+}
+
+.btn-primary {
+    color: #04121d;
+    background: linear-gradient(110deg, #20d9f2, #53e7ca);
+    box-shadow: 0 0 25px rgba(32, 217, 242, .17);
+}
+
+.btn-primary:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 35px rgba(32, 217, 242, .38);
+}
+
+.btn-secondary {
+    color: var(--white);
+    background: rgba(255,255,255,.035);
+    border-color: var(--border);
+}
+
+.btn-secondary:hover {
+    border-color: var(--cyan);
+    background: rgba(32,217,242,.08);
+    transform: translateY(-3px);
+}
+
+.icon-box {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--cyan);
+    background: rgba(32,217,242,.09);
+    border: 1px solid rgba(32,217,242,.2);
+    border-radius: 13px;
+    margin-bottom: 22px;
+    transition: .35s;
+}
+
+.card:hover .icon-box {
+    transform: scale(1.12) rotate(-5deg);
+    background: rgba(32,217,242,.17);
+}
+
+/* Шапка */
+
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: rgba(5, 11, 22, .83);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+}
+
+.navbar {
+    height: 76px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -.7px;
+}
+
+.logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #20d9f2, #2879e8);
+    display: grid;
+    place-items: center;
+    color: #03121c;
+    box-shadow: 0 0 20px rgba(32,217,242,.25);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 27px;
+}
+
+.nav-links a {
+    color: #c5d3e4;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .25s;
+}
+
+.nav-links a:hover {
+    color: var(--cyan);
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.language-select {
+    color: var(--white);
+    background: #102139;
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+    border-radius: 8px;
+    outline: none;
+    font-size: 12px;
+}
+
+.language-select option {
+    background: #0d1b2e;
+}
+
+.settings-button, .menu-button {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: rgba(255,255,255,.04);
+    transition: .3s;
+}
+
+.settings-button:hover, .menu-button:hover {
+    color: var(--cyan);
+    border-color: var(--cyan);
+    transform: rotate(15deg);
+}
+
+.menu-button {
+    display: none;
+}
+
+/* Главный экран */
+
+.hero {
+    min-height: 760px;
+    display: flex;
+    align-items: center;
+    padding: 145px 0 90px;
+    position: relative;
+}
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    gap: 55px;
+    align-items: center;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid rgba(32,217,242,.25);
+    background: rgba(32,217,242,.07);
+    color: #8beeff;
+    border-radius: 30px;
+    padding: 9px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    margin-bottom: 28px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+    animation: blink 1.5s infinite;
+}
+
+.hero h1 {
+    font-size: clamp(43px, 5.6vw, 68px);
+    line-height: 1.08;
+    letter-spacing: -3px;
+    font-weight: 800;
+    color: var(--white);
+}
+
+.hero-description {
+    color: #b6c6d9;
+    line-height: 1.85;
+    font-size: 16px;
+    margin: 25px 0 32px;
+    max-width: 540px;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+}
+
+.hero-note {
+    color: #91a6bd;
+    font-size: 12px;
+    margin-top: 25px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hero-note i {
+    color: var(--green);
+}
+
+/* Окно демонстрации */
+
+.dashboard {
+    position: relative;
+    background: linear-gradient(145deg, rgba(17,39,63,.97), rgba(8,21,37,.98));
+    border: 1px solid rgba(80,170,220,.24);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 30px 90px rgba(0,0,0,.38);
+    animation: float 7s ease-in-out infinite;
+}
+
+.dashboard::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 20px;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(32,217,242,.5), transparent 40%, rgba(53,224,176,.35));
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+.dash-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 17px;
+    margin-bottom: 20px;
+}
+
+.dash-title {
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.dash-status {
+    color: var(--green);
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.dash-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.stat-box {
+    background: rgba(255,255,255,.035);
+    border: 1px solid var(--border);
+    padding: 16px;
+    border-radius: 12px;
+}
+
+.stat-label {
+    color: #aabdd2;
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+
+.stat-number {
+    color: var(--white);
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.stat-number small {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.stat-change {
+    font-size: 10px;
+    color: var(--green);
+    margin-top: 7px;
+}
+
+.dash-list {
+    margin-top: 20px;
+}
+
+.dash-list-title {
+    font-size: 12px;
+    color: var(--white);
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.payment-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-top: 1px solid rgba(255,255,255,.07);
+    gap: 12px;
+}
+
+.payment-name {
+    color: #e2ecf7;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.payment-date {
+    color: #9db1c8;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.payment-amount {
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.payment-tag {
+    display: inline-block;
+    color: #ffcb78;
+    background: rgba(255,190,90,.1);
+    padding: 4px 7px;
+    border-radius: 5px;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+/* Карточки */
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 48px;
+}
+
+.card {
+    background: linear-gradient(145deg, rgba(15,32,53,.94), rgba(9,22,38,.96));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 27px;
+    transition: .4s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.card::after {
+    content: "";
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    right: -80px;
+    bottom: -100px;
+    background: rgba(32,217,242,.1);
+    filter: blur(45px);
+    transition: .4s;
+}
+
+.card:hover {
+    transform: translateY(-9px);
+    border-color: rgba(32,217,242,.5);
+    box-shadow: 0 20px 45px rgba(0,0,0,.28), 0 0 25px rgba(32,217,242,.08);
+}
+
+.card:hover::after {
+    transform: scale(1.8);
+}
+
+.card h3 {
+    color: var(--white);
+    font-size: 17px;
+    margin-bottom: 12px;
+    line-height: 1.4;
+}
+
+.card p {
+    color: #afc0d3;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* Проблема */
+
+.problem-section {
+    background: linear-gradient(180deg, transparent, rgba(10,25,43,.55), transparent);
+}
+
+.problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 45px;
+    align-items: center;
+}
+
+.problem-list {
+    display: grid;
+    gap: 15px;
+    margin-top: 28px;
+}
+
+.problem-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 17px;
+    border: 1px solid var(--border);
+    background: rgba(12,29,49,.7);
+    border-radius: 12px;
+    transition: .3s;
+}
+
+.problem-item:hover {
+    border-color: rgba(255,125,125,.45);
+    transform: translateX(6px);
+}
+
+.problem-item i {
+    color: #ff8a8a;
+    flex-shrink: 0;
+}
+
+.problem-item strong {
+    color: #f0f5fb;
+    display: block;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.problem-item span {
+    color: #aebed0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.problem-visual {
+    border: 1px solid rgba(255,130,130,.18);
+    background: linear-gradient(145deg, rgba(43,26,39,.65), rgba(13,26,43,.9));
+    padding: 32px;
+    border-radius: 18px;
+}
+
+.problem-visual h3 {
+    color: #fff;
+    font-size: 19px;
+    margin-bottom: 25px;
+}
+
+.flow-step {
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    padding: 14px;
+    background: rgba(255,255,255,.04);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    color: #e4eaf2;
+    font-size: 12px;
+}
+
+.flow-step i {
+    color: #ff9b9b;
+}
+
+.flow-arrow {
+    text-align: center;
+    color: #ff9292;
+    margin: -5px 0 7px;
+}
+
+/* Решение */
+
+.solution-banner {
+    margin-top: 45px;
+    padding: 32px;
+    background: linear-gradient(115deg, rgba(17,100,135,.23), rgba(24,115,103,.16));
+    border: 1px solid rgba(32,217,242,.24);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.solution-banner h3 {
+    color: var(--white);
+    font-size: 20px;
+    margin-bottom: 9px;
+}
+
+.solution-banner p {
+    color: #b9c9d9;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Этапы */
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-top: 50px;
+}
+
+.step {
+    position: relative;
+    padding: 25px 20px;
+    background: rgba(13,29,49,.85);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: .35s;
+}
+
+.step:hover {
+    transform: translateY(-7px);
+    border-color: var(--cyan);
+}
+
+.step-number {
+    color: var(--cyan);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    margin-bottom: 23px;
+}
+
+.step h3 {
+    color: var(--white);
+    font-size: 15px;
+    margin-bottom: 11px;
+}
+
+.step p {
+    color: #b1c0d2;
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+/* Технологии */
+
+.tech-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 40px;
+}
+
+.tech-item {
+    text-align: center;
+    padding: 22px 15px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: rgba(12,27,46,.7);
+    transition: .3s;
+}
+
+.tech-item:hover {
+    transform: translateY(-5px);
+    border-color: rgba(32,217,242,.5);
+    background: rgba(32,217,242,.07);
+}
+
+.tech-item i {
+    color: var(--cyan);
+    margin-bottom: 13px;
+}
+
+.tech-item strong {
+    color: #eff6ff;
+    display: block;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.tech-item span {
+    color: #aabbd0;
+    font-size: 11px;
+}
+
+/* Демонстрация */
+
+.demo-box {
+    padding: 55px;
+    border-radius: 22px;
+    text-align: center;
+    border: 1px solid rgba(32,217,242,.25);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(32,217,242,.13), transparent 60%),
+        linear-gradient(145deg, #0d2036, #091525);
+    position: relative;
+    overflow: hidden;
+}
+
+.demo-box::before {
+    content: "";
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    border: 1px solid rgba(32,217,242,.15);
+    border-radius: 50%;
+    left: calc(50% - 125px);
+    top: -180px;
+    animation: rotate 20s linear infinite;
+}
+
+.demo-box h2 {
+    position: relative;
+    color: var(--white);
+    font-size: clamp(26px, 4vw, 39px);
+    margin-bottom: 15px;
+}
+
+.demo-box p {
+    position: relative;
+    color: #b6c7da;
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 600px;
+    margin: 0 auto 27px;
+}
+
+/* Команда */
+
+.team-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    padding: 30px;
+    margin-top: 40px;
+    border: 1px solid var(--border);
+    background: rgba(13,29,49,.8);
+    border-radius: 16px;
+}
+
+.team-name {
+    color: var(--cyan);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.team-card h3 {
+    color: var(--white);
+    font-size: 23px;
+}
+
+.team-card p {
+    color: #afc0d3;
+    font-size: 13px;
+    margin-top: 10px;
+    line-height: 1.7;
+}
+
+/* Подвал */
+
+footer {
+    border-top: 1px solid var(--border);
+    padding: 35px 0;
+    background: rgba(3,9,17,.65);
+}
+
+.footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.footer-copy {
+    color: #a7b8ca;
+    font-size: 12px;
+}
+
+.footer-links {
+    display: flex;
+    gap: 20px;
+    color: #c4d1e0;
+    font-size: 12px;
+}
+
+.footer-links a:hover {
+    color: var(--cyan);
+}
+
+/* Модальные окна */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0,5,13,.82);
+    backdrop-filter: blur(9px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-overlay.active {
+    display: flex;
+    animation: fadeUp .25s ease;
+}
+
+.modal {
+    width: min(480px, 100%);
+    background: #0c1b2e;
+    border: 1px solid rgba(32,217,242,.3);
+    border-radius: 17px;
+    padding: 28px;
+    box-shadow: 0 25px 80px rgba(0,0,0,.5);
+    animation: fadeUp .35s ease;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 23px;
+}
+
+.modal-header h3 {
+    color: var(--white);
+    font-size: 19px;
+}
+
+.close-modal {
+    border: 0;
+    background: transparent;
+    color: #b7c8db;
+    font-size: 25px;
+}
+
+.close-modal:hover {
+    color: var(--cyan);
+}
+
+.modal label {
+    display: block;
+    color: #dbe6f3;
+    font-size: 12px;
+    margin: 17px 0 8px;
+}
+
+.modal input {
+    width: 100%;
+    padding: 13px;
+    background: #071323;
+    color: #f5f9ff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+}
+
+.modal input:focus {
+    border-color: var(--cyan);
+}
+
+.modal-hint {
+    color: #a9bbcf;
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 10px;
+}
+
+.modal .btn {
+    width: 100%;
+    margin-top: 22px;
+}
+
+.demo-result {
+    text-align: left;
+    margin-top: 20px;
+    padding: 18px;
+    background: #071323;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.demo-result p {
+    color: #c8d7e8;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-top: 9px;
+}
+
+.demo-result strong {
+    color: var(--green);
+}
+
+/* Уведомление */
+
+.toast {
+    position: fixed;
+    z-index: 500;
+    bottom: 25px;
+    right: 25px;
+    padding: 14px 20px;
+    background: #102d3c;
+    color: #eaffff;
+    border: 1px solid rgba(32,217,242,.4);
+    border-radius: 10px;
+    font-size: 13px;
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+    transition: .3s;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Анимации при прокрутке */
+
+.reveal {
+    opacity: 0;
+    transform: translateY(35px);
+    transition: opacity .8s ease, transform .8s ease;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: .12s; }
+.reveal-delay-2 { transition-delay: .24s; }
+.reveal-delay-3 { transition-delay: .36s; }
+
+/* Адаптация */
+
+@media (max-width: 950px) {
+    .nav-links { gap: 14px; }
+    .nav-links a { font-size: 11px; }
+    .hero-grid { gap: 30px; }
+    .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    .steps { grid-template-columns: repeat(2, 1fr); }
+    .tech-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 720px) {
+    .container { width: min(100% - 32px, 550px); }
+    .section { padding: 75px 0; }
+    .navbar { height: 68px; }
+    .menu-button { display: grid; }
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        padding: 20px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        background: #081525;
+        border-bottom: 1px solid var(--border);
+    }
+    .nav-links.open { display: flex; }
+    .nav-links a {
+        padding: 13px 5px;
+        font-size: 14px;
+        border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .nav-actions { gap: 7px; }
+    .language-select { padding: 8px 6px; }
+    .hero { min-height: auto; padding: 125px 0 65px; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero h1 { letter-spacing: -2px; }
+    .hero-description { font-size: 14px; }
+    .dashboard { margin-top: 15px; }
+    .problem-grid { grid-template-columns: 1fr; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .solution-banner { flex-direction: column; align-items: flex-start; }
+    .demo-box { padding: 35px 20px; }
+    .team-card { flex-direction: column; align-items: flex-start; }
+    .footer-inner { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 430px) {
+    .logo { font-size: 17px; }
+    .logo-icon { width: 32px; height: 32px; }
+    .settings-button, .menu-button { width: 34px; height: 34px; }
+    .hero h1 { font-size: 42px; }
+    .hero-buttons { flex-direction: column; }
+    .hero-buttons .btn { width: 100%; }
+    .steps { grid-template-columns: 1fr; }
+    .dash-stats { gap: 8px; }
+    .stat-box { padding: 12px; }
+    .stat-number { font-size: 21px; }
+    .footer-links { flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background-effects">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <div class="orb three"></div>
+</div>
+
+<header>
+    <div class="container navbar">
+        <a href="#home" class="logo">
+            <span class="logo-icon"><i data-lucide="layers"></i></span>
+            SmartTolem
+        </a>
+
+        <nav class="nav-links" id="navLinks">
+            <a href="#problem" data-i="navProblem">Проблема</a>
+            <a href="#solution" data-i="navSolution">Решение</a>
+            <a href="#features" data-i="navFeatures">Возможности</a>
+            <a href="#how" data-i="navHow">Как работает</a>
+            <a href="#team" data-i="navTeam">Команда</a>
+        </nav>
+
+        <div class="nav-actions">
+            <select class="language-select" id="languageSelect" aria-label="Language">
+                <option value="ru">RU</option>
+                <option value="kz">KZ</option>
+                <option value="en">EN</option>
+            </select>
+            <button class="settings-button" onclick="openModal('settingsModal')" aria-label="Settings">
+                <i data-lucide="settings"></i>
+            </button>
+            <button class="menu-button" id="menuButton" aria-label="Menu">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main>
+
+<!-- Главный экран -->
+<section class="hero" id="home">
+    <div class="container hero-grid">
+        <div class="reveal">
+            <div class="hero-badge">
+                <span class="status-dot"></span>
+                <span data-i="heroBadge">AI PAYMENT MANAGEMENT SYSTEM</span>
+            </div>
+
+            <h1>
+                <span data-i="heroTitle1">Управляйте</span><br>
+                <span class="gradient-text" data-i="heroTitle2">платежами</span><br>
+                <span data-i="heroTitle3">с умом</span>
+            </h1>
+
+            <p class="hero-description" data-i="heroDescription">
+                SmartTolem — AI-помощник для строительных компаний.
+                Контролируйте задолженности, расставляйте приоритеты платежей
+                и поддерживайте стабильную работу с поставщиками.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="#" class="btn btn-primary" id="telegramButton" target="_blank" rel="noopener">
+                    <i data-lucide="send"></i>
+                    <span data-i="heroButton">Открыть Telegram-бота</span>
+                </a>
+                <a href="#how" class="btn btn-secondary">
+                    <i data-lucide="arrow-down"></i>
+                    <span data-i="learnMore">Узнать больше</span>
+                </a>
+            </div>
+
+            <div class="hero-note">
+                <i data-lucide="shield-check"></i>
+                <span data-i="heroNote">Удобный контроль финансовых обязательств</span>
+            </div>
+        </div>
+
+        <div class="dashboard reveal reveal-delay-2">
+            <div class="dash-top">
+                <div class="dash-title" data-i="dashTitle">Финансовая панель</div>
+                <div class="dash-status">● SYSTEM ONLINE</div>
+            </div>
+
+            <div class="dash-stats">
+                <div class="stat-box">
+                    <div class="stat-label" data-i="stat1">Общая задолженность</div>
+                    <div class="stat-number">8.45 <small>млн ₸</small></div>
+                    <div class="stat-change" data-i="stat1Change">Текущий период</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label" data-i="stat2">Просроченные платежи</div>
+                    <div class="stat-number">2.10 <small>млн ₸</small></div>
+                    <div class="stat-change" style="color:#ffb36d" data-i="stat2Change">Требуют внимания</div>
+                </div>
+            </div>
+
+            <div class="dash-list">
+                <div class="dash-list-title" data-i="dashListTitle">Приоритетные платежи</div>
+
+                <div class="payment-row">
+                    <div>
+                        <div class="payment-name" data-i="supplier1">Поставщик строительных материалов</div>
+                        <div class="payment-date" data-i="date1">Срок оплаты: 25 ноября</div>
+                        <span class="payment-tag" data-i="highRisk">Высокий приоритет</span>
+                    </div>
+                    <div class="payment-amount">1 250 000 ₸</div>
+                </div>
+
+                <div class="payment-row">
+                    <div>
+                        <div class="payment-name" data-i="supplier2">Поставщик оборудования</div>
+                        <div class="payment-date" data-i="date2">Срок оплаты: 30 ноября</div>
+                        <span class="payment-tag" style="color:#74d9c0;background:rgba(53,224,176,.1)" data-i="mediumRisk">Средний приоритет</span>
+                    </div>
+                    <div class="payment-amount">840 000 ₸</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Проблема -->
+<section class="section problem-section" id="problem">
+    <div class="container">
+        <div class="problem-grid">
+            <div class="reveal">
+                <div class="section-label" data-i="problemLabel">01 / ПРОБЛЕМА</div>
+                <h2 class="section-title" data-i="problemTitle">
+                    Когда платежи задерживаются, страдает вся цепочка поставок
+                </h2>
+                <p class="section-description" data-i="problemDescription">
+                    Строительные компании часто сталкиваются с задержками
+                    оплаты со стороны заказчиков. Из-за этого возникают
+                    трудности с расчётами перед поставщиками.
+                </p>
+
+                <div class="problem-list">
+                    <div class="problem-item">
+                        <i data-lucide="clock"></i>
+                        <div>
+                            <strong data-i="problem1Title">Задержка поступления денег</strong>
+                            <span data-i="problem1Text">Заказчик не оплачивает выполненные работы вовремя.</span>
+                        </div>
+                    </div>
+
+                    <div class="problem-item">
+                        <i data-lucide="wallet"></i>
+                        <div>
+                            <strong data-i="problem2Title">Рост задолженности</strong>
+                            <span data-i="problem2Text">Компания не успевает оплачивать счета поставщиков.</span>
+                        </div>
+                    </div>
+
+                    <div class="problem-item">
+                        <i data-lucide="truck"></i>
+                        <div>
+                            <strong data-i="problem3Title">Риск остановки поставок</strong>
+                            <span data-i="problem3Text">Поставщики могут приостановить отгрузку материалов.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="problem-visual reveal reveal-delay-2">
+                <h3 data-i="chainTitle">Как возникает проблема?</h3>
+                <div class="flow-step">
+                    <i data-lucide="file-text"></i>
+                    <span data-i="chain1">Выполнены строительные работы</span>
+                </div>
+                <div class="flow-arrow"><i data-lucide="arrow-down"></i></div>
+                <div class="flow-step">
+                    <i data-lucide="hourglass"></i>
+                    <span data-i="chain2">Заказчик задерживает оплату</span>
+                </div>
+                <div class="flow-arrow"><i data-lucide="arrow-down"></i></div>
+                <div class="flow-step">
+                    <i data-lucide="credit-card"></i>
+                    <span data-i="chain3">Компания задерживает оплату поставщикам</span>
+                </div>
+                <div class="flow-arrow"><i data-lucide="arrow-down"></i></div>
+                <div class="flow-step">
+                    <i data-lucide="alert-triangle"></i>
+                    <span data-i="chain4">Возникает риск перебоев в поставках</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Решение -->
+<section class="section" id="solution">
+    <div class="container">
+        <div class="reveal">
+            <div class="section-label" data-i="solutionLabel">02 / РЕШЕНИЕ</div>
+            <h2 class="section-title" data-i="solutionTitle">
+                Один помощник для контроля платежей
+            </h2>
+            <p class="section-description" data-i="solutionDescription">
+                SmartTolem использует искусственный интеллект для обработки
+                документов, анализа задолженности и подготовки решений
+                по платежам.
+            </p>
+        </div>
+
+        <div class="cards-grid">
+            <div class="card reveal">
+                <div class="icon-box"><i data-lucide="file-search"></i></div>
+                <h3 data-i="solutionCard1Title">Анализ документов</h3>
+                <p data-i="solutionCard1Text">
+                    Распознавание счетов, актов выполненных работ и платёжных документов.
+                </p>
+            </div>
+
+            <div class="card reveal reveal-delay-1">
+                <div class="icon-box"><i data-lucide="brain-circuit"></i></div>
+                <h3 data-i="solutionCard2Title">AI-анализ</h3>
+                <p data-i="solutionCard2Text">
+                    Извлечение суммы, даты, поставщика и другой важной информации.
+                </p>
+            </div>
+
+            <div class="card reveal reveal-delay-2">
+                <div class="icon-box"><i data-lucide="calendar-check"></i></div>
+                <h3 data-i="solutionCard3Title">Планирование платежей</h3>
+                <p data-i="solutionCard3Text">
+                    Расчёт задолженности, определение приоритетов и контроль сроков.
+                </p>
+            </div>
+        </div>
+
+        <div class="solution-banner reveal">
+            <div>
+                <h3 data-i="bannerTitle">Меньше ручной работы — больше контроля</h3>
+                <p data-i="bannerText">
+                    SmartTolem помогает быстрее обрабатывать информацию
+                    и принимать обоснованные решения по оплате поставщикам.
+                </p>
+            </div>
+            <i data-lucide="activity" style="width:42px;height:42px;color:#20d9f2;flex-shrink:0"></i>
+        </div>
+    </div>
+</section>
+
+<!-- Возможности -->
+<section class="section" id="features">
+    <div class="container">
+        <div class="reveal">
+            <div class="section-label" data-i="featuresLabel">03 / ВОЗМОЖНОСТИ</div>
+            <h2 class="section-title" data-i="featuresTitle">
+                Что умеет SmartTolem?
+            </h2>
+            <p class="section-description" data-i="featuresDescription">
+                Основные функции системы для финансовых менеджеров
+                и специалистов по снабжению.
+            </p>
+        </div>
+
+        <div class="cards-grid">
+            <div class="card reveal">
+                <div class="icon-box"><i data-lucide="upload-cloud"></i></div>
+                <h3 data-i="feature1Title">Приём документов</h3>
+                <p data-i="feature1Text">
+                    Загрузка документов в формате PDF, изображений или текстовых сообщений.
+                </p>
+            </div>
+
+            <div class="card reveal reveal-delay-1">
+                <div class="icon-box"><i data-lucide="scan-text"></i></div>
+                <h3 data-i="feature2Title">Распознавание информации</h3>
+                <p data-i="feature2Text">
+                    AI извлекает суммы, даты, названия организаций и условия оплаты.
+                </p>
+            </div>
+
+            <div class="card reveal reveal-delay-2">
+                <div class="icon-box"><i data-lucide="calculator"></i></div>
+                <h3 data-i="feature3Title">Расчёт задолженности</h3>
+                <p data-i="feature3Text">
+                    Учёт долгов, сроков оплаты и просроченных обязательств.
+                </p>
+            </div>
+
+            <div class="card reveal">
+                <div class="icon-box"><i data-lucide="list-ordered"></i></div>
+                <h3 data-i="feature4Title">Приоритет платежей</h3>
+                <p data-i="feature4Text">
+                    Определение наиболее срочных платежей с учётом рисков.
+                </p>
+            </div>
+
+            <div class="card reveal reveal-delay-1">
+                <div class="icon-box"><i data-lucide="mail"></i></div>
+                <h3 data-i="feature5Title">Письма поставщикам</h3>
+                <p data-i="feature5Text">
+                    Подготовка текста письма с объяснением задержки и сроками оплаты.
+                </p>
+            </div>
+
+            <div class="card reveal reveal-delay-2">
+                <div class="icon-box"><i data-lucide="table"></i></div>
+                <h3 data-i="feature6Title">Журнал задолженности</h3>
+                <p data-i="feature6Text">
+                    Сохранение и обновление информации в таблице Google Sheets.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Как работает -->
+<section class="section" id="how">
+    <div class="container">
+        <div class="reveal">
+            <div class="section-label" data-i="howLabel">04 / ПРОЦЕСС РАБОТЫ</div>
+            <h2 class="section-title" data-i="howTitle">
+                От документа до готового решения
+            </h2>
+            <p class="section-description" data-i="howDescription">
+                Пользователь взаимодействует с системой через Telegram-бота.
+                SmartTolem обрабатывает данные и выдаёт результат.
+            </p>
+        </div>
+
+        <div class="steps">
+            <div class="step reveal">
+                <div class="step-number">STEP_01</div>
+                <h3 data-i="step1Title">Отправка документа</h3>
+                <p data-i="step1Text">
+                    Пользователь отправляет счёт, акт или платёжный документ боту.
+                </p>
+            </div>
+
+            <div class="step reveal reveal-delay-1">
+                <div class="step-number">STEP_02</div>
+                <h3 data-i="step2Title">Обработка AI</h3>
+                <p data-i="step2Text">
+                    Искусственный интеллект извлекает и структурирует информацию.
+                </p>
+            </div>
+
+            <div class="step reveal reveal-delay-2">
+                <div class="step-number">STEP_03</div>
+                <h3 data-i="step3Title">Анализ задолженности</h3>
+                <p data-i="step3Text">
+                    Система рассчитывает сроки, долги и приоритетность платежей.
+                </p>
+            </div>
+
+            <div class="step reveal reveal-delay-3">
+                <div class="step-number">STEP_04</div>
+                <h3 data-i="step4Title">Готовый результат</h3>
+                <p data-i="step4Text">
+                    Пользователь получает отчёт, рекомендации и текст письма.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Технологии -->
+<section class="section" id="technology">
+    <div class="container">
+        <div class="reveal">
+            <div class="section-label" data-i="techLabel">05 / ТЕХНОЛОГИИ</div>
+            <h2 class="section-title" data-i="techTitle">
+                Технологическая основа проекта
+            </h2>
+            <p class="section-description" data-i="techDescription">
+                В проекте используются инструменты для обработки данных,
+                автоматизации и взаимодействия с пользователем.
+            </p>
+        </div>
+
+        <div class="tech-grid">
+            <div class="tech-item reveal">
+                <i data-lucide="bot" size="28"></i>
+                <strong>Telegram Bot</strong>
+                <span data-i="tech1">Интерфейс пользователя</span>
+            </div>
+
+            <div class="tech-item reveal reveal-delay-1">
+                <i data-lucide="brain-circuit" size="28"></i>
+                <strong>AI / LLM</strong>
+                <span data-i="tech2">Анализ документов</span>
+            </div>
+
+            <div class="tech-item reveal reveal-delay-2">
+                <i data-lucide="code" size="28"></i>
+                <strong>Python</strong>
+                <span data-i="tech3">Логика и обработка</span>
+            </div>
+
+            <div class="tech-item reveal reveal-delay-3">
+                <i data-lucide="table-2" size="28"></i>
+                <strong>Google Sheets</strong>
+                <span data-i="tech4">Хранение данных</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Демонстрация -->
+<section class="section" id="demo">
+    <div class="container">
+        <div class="demo-box reveal">
+            <h2 data-i="demoTitle">Попробуйте SmartTolem</h2>
+            <p data-i="demoDescription">
+                Посмотрите, как система помогает анализировать задолженность
+                и готовить решения для работы с поставщиками.
+            </p>
+            <button class="btn btn-primary" onclick="openModal('demoModal')">
+                <i data-lucide="play"></i>
+                <span data-i="demoButton">Посмотреть демонстрацию</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Команда -->
+<section class="section" id="team">
+    <div class="container">
+        <div class="reveal">
+            <div class="section-label" data-i="teamLabel">06 / КОМАНДА</div>
+            <h2 class="section-title" data-i="teamTitle">О проекте</h2>
+            <p class="section-description" data-i="teamDescription">
+                SmartTolem — проект по внедрению искусственного интеллекта
+                в процессы финансового контроля строительных компаний.
+            </p>
+        </div>
+
+        <div class="team-card reveal">
+            <div>
+                <div class="team-name">VERTEX</div>
+                <h3>SmartTolem</h3>
+                <p data-i="teamText">
+                    AI-решение для контроля платежей, задолженностей
+                    и взаимодействия с поставщиками.
+                </p>
+            </div>
+            <i data-lucide="network" style="width:55px;height:55px;color:#20d9f2"></i>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    <div class="container footer-inner">
+        <a href="#home" class="logo">
+            <span class="logo-icon"><i data-lucide="layers"></i></span>
+            SmartTolem
+        </a>
+
+        <div class="footer-copy">
+            © 2026 SmartTolem. <span data-i="footerText">Все права защищены.</span>
+        </div>
+
+        <div class="footer-links">
+            <a href="#problem" data-i="navProblem">Проблема</a>
+            <a href="#features" data-i="navFeatures">Возможности</a>
+            <a href="#team" data-i="navTeam">Команда</a>
+        </div>
+    </div>
+</footer>
+
+<!-- Настройки -->
+<div class="modal-overlay" id="settingsModal" onclick="overlayClose(event, 'settingsModal')">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 data-i="settingsTitle">Настройки проекта</h3>
+            <button class="close-modal" onclick="closeModal('settingsModal')">×</button>
+        </div>
+
+        <label for="botUrl" data-i="botLabel">Ссылка на Telegram-бота</label>
+        <input id="botUrl" type="url" placeholder="https://t.me/your_bot">
+
+        <label for="contactTelegram" data-i="contactLabel">Telegram команды</label>
+        <input id="contactTelegram" type="text" placeholder="@vertex_team_dev">
+
+        <p class="modal-hint" data-i="settingsHint">
+            Вставьте ссылку на своего Telegram-бота, чтобы кнопка
+            на главной странице открывала его.
+        </p>
+
+        <button class="btn btn-primary" onclick="saveSettings()" data-i="saveSettings">
+            Сохранить настройки
+        </button>
+    </div>
+</div>
+
+<!-- Демонстрация -->
+<div class="modal-overlay" id="demoModal" onclick="overlayClose(event, 'demoModal')">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 data-i="demoModalTitle">Демонстрация SmartTolem</h3>
+            <button class="close-modal" onclick="closeModal('demoModal')">×</button>
+        </div>
+
+        <p style="color:#b8c9dc;font-size:13px;line-height:1.8" data-i="demoModalText">
+            Пример того, как SmartTolem анализирует информацию о задолженности.
+        </p>
+
+        <div class="demo-result">
+            <strong data-i="demoResultTitle">Результат анализа</strong>
+            <p data-i="demoResult1">Поставщик: ТОО «СтройМатериал»</p>
+            <p data-i="demoResult2">Сумма задолженности: 1 250 000 ₸</p>
+            <p data-i="demoResult3">Статус: просроченный платёж</p>
+            <p data-i="demoResult4">Рекомендация: включить в ближайший план платежей.</p>
+        </div>
+
+        <button class="btn btn-primary" onclick="closeModal('demoModal')" data-i="closeButton">
+            Закрыть
+        </button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* Переводы */
+
+const translations = {
+ru: {
+    navProblem:"Проблема", navSolution:"Решение", navFeatures:"Возможности",
+    navHow:"Как работает", navTeam:"Команда",
+    heroBadge:"AI PAYMENT MANAGEMENT SYSTEM",
+    heroTitle1:"Управляйте", heroTitle2:"платежами", heroTitle3:"с умом",
+    heroDescription:"SmartTolem — AI-помощник для строительных компаний. Контролируйте задолженности, расставляйте приоритеты платежей и поддерживайте стабильную работу с поставщиками.",
+    heroButton:"Открыть Telegram-бота", learnMore:"Узнать больше",
+    heroNote:"Удобный контроль финансовых обязательств",
+    dashTitle:"Финансовая панель", stat1:"Общая задолженность",
+    stat1Change:"Текущий период", stat2:"Просроченные платежи",
+    stat2Change:"Требуют внимания", dashListTitle:"Приоритетные платежи",
+    supplier1:"Поставщик строительных материалов", date1:"Срок оплаты: 25 ноября",
+    supplier2:"Поставщик оборудования", date2:"Срок оплаты: 30 ноября",
+    highRisk:"Высокий приоритет", mediumRisk:"Средний приоритет",
+    problemLabel:"01 / ПРОБЛЕМА",
+    problemTitle:"Когда платежи задерживаются, страдает вся цепочка поставок",
+    problemDescription:"Строительные компании часто сталкиваются с задержками оплаты со стороны заказчиков. Из-за этого возникают трудности с расчётами перед поставщиками.",
+    problem1Title:"Задержка поступления денег", problem1Text:"Заказчик не оплачивает выполненные работы вовремя.",
+    problem2Title:"Рост задолженности", problem2Text:"Компания не успевает оплачивать счета поставщиков.",
+    problem3Title:"Риск остановки поставок", problem3Text:"Поставщики могут приостановить отгрузку материалов.",
+    chainTitle:"Как возникает проблема?", chain1:"Выполнены строительные работы",
+    chain2:"Заказчик задерживает оплату", chain3:"Компания задерживает оплату поставщикам",
+    chain4:"Возникает риск перебоев в поставках",
+    solutionLabel:"02 / РЕШЕНИЕ", solutionTitle:"Один помощник для контроля платежей",
+    solutionDescription:"SmartTolem использует искусственный интеллект для обработки документов, анализа задолженности и подготовки решений по платежам.",
+    solutionCard1Title:"Анализ документов", solutionCard1Text:"Распознавание счетов, актов выполненных работ и платёжных документов.",
+    solutionCard2Title:"AI-анализ", solutionCard2Text:"Извлечение суммы, даты, поставщика и другой важной информации.",
+    solutionCard3Title:"Планирование платежей", solutionCard3Text:"Расчёт задолженности, определение приоритетов и контроль сроков.",
+    bannerTitle:"Меньше ручной работы — больше контроля",
+    bannerText:"SmartTolem помогает быстрее обрабатывать информацию и принимать обоснованные решения по оплате поставщикам.",
+    featuresLabel:"03 / ВОЗМОЖНОСТИ", featuresTitle:"Что умеет SmartTolem?",
+    featuresDescription:"Основные функции системы для финансовых менеджеров и специалистов по снабжению.",
+    feature1Title:"Приём документов", feature1Text:"Загрузка документов в формате PDF, изображений или текстовых сообщений.",
+    feature2Title:"Распознавание информации", feature2Text:"AI извлекает суммы, даты, названия организаций и условия оплаты.",
+    feature3Title:"Расчёт задолженности", feature3Text:"Учёт долгов, сроков оплаты и просроченных обязательств.",
+    feature4Title:"Приоритет платежей", feature4Text:"Определение наиболее срочных платежей с учётом рисков.",
+    feature5Title:"Письма поставщикам", feature5Text:"Подготовка текста письма с объяснением задержки и сроками оплаты.",
+    feature6Title:"Журнал задолженности", feature6Text:"Сохранение и обновление информации в таблице Google Sheets.",
+    howLabel:"04 / ПРОЦЕСС РАБОТЫ", howTitle:"От документа до готового решения",
+    howDescription:"Пользователь взаимодействует с системой через Telegram-бота. SmartTolem обрабатывает данные и выдаёт результат.",
+    step1Title:"Отправка документа", step1Text:"Пользователь отправляет счёт, акт или платёжный документ боту.",
+    step2Title:"Обработка AI", step2Text:"Искусственный интеллект извлекает и структурирует информацию.",
+    step3Title:"Анализ задолженности", step3Text:"Система рассчитывает сроки, долги и приоритетность платежей.",
+    step4Title:"Готовый результат", step4Text:"Пользователь получает отчёт, рекомендации и текст письма.",
+    techLabel:"05 / ТЕХНОЛОГИИ", techTitle:"Технологическая основа проекта",
+    techDescription:"В проекте используются инструменты для обработки данных, автоматизации и взаимодействия с пользователем.",
+    tech1:"Интерфейс пользователя", tech2:"Анализ документов", tech3:"Логика и обработка", tech4:"Хранение данных",
+    demoTitle:"Попробуйте SmartTolem",
+    demoDescription:"Посмотрите, как система помогает анализировать задолженность и готовить решения для работы с поставщиками.",
+    demoButton:"Посмотреть демонстрацию",
+    teamLabel:"06 / КОМАНДА", teamTitle:"О проекте",
+    teamDescription:"SmartTolem — проект по внедрению искусственного интеллекта в процессы финансового контроля строительных компаний.",
+    teamText:"AI-решение для контроля платежей, задолженностей и взаимодействия с поставщиками.",
+    footerText:"Все права защищены.", settingsTitle:"Настройки проекта",
+    botLabel:"Ссылка на Telegram-бота", contactLabel:"Telegram команды",
+    settingsHint:"Вставьте ссылку на своего Telegram-бота, чтобы кнопка на главной странице открывала его.",
+    saveSettings:"Сохранить настройки", demoModalTitle:"Демонстрация SmartTolem",
+    demoModalText:"Пример того, как SmartTolem анализирует информацию о задолженности.",
+    demoResultTitle:"Результат анализа", demoResult1:"Поставщик: ТОО «СтройМатериал»",
+    demoResult2:"Сумма задолженности: 1 250 000 ₸",
+    demoResult3:"Статус: просроченный платёж",
+    demoResult4:"Рекомендация: включить в ближайший план платежей.",
+    closeButton:"Закрыть", saved:"Настройки сохранены",
+    missingBot:"Сначала добавьте ссылку на Telegram-бота в настройках."
+},
+
+kz: {
+    navProblem:"Мәселе", navSolution:"Шешім", navFeatures:"Мүмкіндіктер",
+    navHow:"Қалай жұмыс істейді", navTeam:"Команда",
+    heroBadge:"AI PAYMENT MANAGEMENT SYSTEM",
+    heroTitle1:"Төлемдерді", heroTitle2:"ақылды", heroTitle3:"басқарыңыз",
+    heroDescription:"SmartTolem — құрылыс компанияларына арналған AI-көмекші. Қарыздарды бақылауға, төлемдердің басымдығын анықтауға және жеткізушілермен тұрақты жұмысты сақтауға көмектеседі.",
+    heroButton:"Telegram-ботты ашу", learnMore:"Толығырақ",
+    heroNote:"Қаржылық міндеттемелерді ыңғайлы бақылау",
+    dashTitle:"Қаржылық панель", stat1:"Жалпы берешек",
+    stat1Change:"Ағымдағы кезең", stat2:"Мерзімі өткен төлемдер",
+    stat2Change:"Назар аударуды қажет етеді", dashListTitle:"Басым төлемдер",
+    supplier1:"Құрылыс материалдарын жеткізуші", date1:"Төлеу мерзімі: 25 қараша",
+    supplier2:"Жабдық жеткізуші", date2:"Төлеу мерзімі: 30 қараша",
+    highRisk:"Жоғары басымдық", mediumRisk:"Орташа басымдық",
+    problemLabel:"01 / МӘСЕЛЕ",
+    problemTitle:"Төлем кешіккенде, жеткізу тізбегінің жұмысы бұзылады",
+    problemDescription:"Құрылыс компаниялары тапсырыс берушілердің төлемді кешіктіру мәселесіне жиі кездеседі. Соның салдарынан жеткізушілермен есеп айырысу қиындайды.",
+    problem1Title:"Ақшаның кеш түсуі", problem1Text:"Тапсырыс беруші орындалған жұмыстар үшін уақытында төлем жасамайды.",
+    problem2Title:"Берешектің өсуі", problem2Text:"Компания жеткізушілердің шоттарын уақытында төлей алмайды.",
+    problem3Title:"Жеткізудің тоқтау қаупі", problem3Text:"Жеткізушілер материалдарды жеткізуді тоқтатуы мүмкін.",
+    chainTitle:"Мәселе қалай туындайды?", chain1:"Құрылыс жұмыстары орындалды",
+    chain2:"Тапсырыс беруші төлемді кешіктіреді", chain3:"Компания жеткізушілерге төлемді кешіктіреді",
+    chain4:"Жеткізілімнің үзілу қаупі туындайды",
+    solutionLabel:"02 / ШЕШІМ", solutionTitle:"Төлемдерді бақылауға арналған бір көмекші",
+    solutionDescription:"SmartTolem құжаттарды өңдеу, берешекті талдау және төлемдер бойынша шешімдер дайындау үшін жасанды интеллектті қолданады.",
+    solutionCard1Title:"Құжаттарды талдау", solutionCard1Text:"Шоттарды, орындалған жұмыстар актілерін және төлем құжаттарын тану.",
+    solutionCard2Title:"AI-талдау", solutionCard2Text:"Соманы, күнді, жеткізушіні және басқа маңызды ақпаратты анықтау.",
+    solutionCard3Title:"Төлемдерді жоспарлау", solutionCard3Text:"Берешекті есептеу, басымдықтарды анықтау және мерзімдерді бақылау.",
+    bannerTitle:"Қол еңбегі аз — бақылау көбірек",
+    bannerText:"SmartTolem ақпаратты жылдам өңдеуге және жеткізушілерге төлем жасау бойынша негізделген шешім қабылдауға көмектеседі.",
+    featuresLabel:"03 / МҮМКІНДІКТЕР", featuresTitle:"SmartTolem не істей алады?",
+    featuresDescription:"Қаржы менеджерлері мен жабдықтау мамандарына арналған негізгі функциялар.",
+    feature1Title:"Құжаттарды қабылдау", feature1Text:"PDF, сурет немесе мәтін түріндегі құжаттарды жүктеу.",
+    feature2Title:"Ақпаратты тану", feature2Text:"AI сомаларды, күндерді, ұйым атауларын және төлем шарттарын анықтайды.",
+    feature3Title:"Берешекті есептеу", feature3Text:"Қарыздарды, төлем мерзімдерін және мерзімі өткен міндеттемелерді есепке алу.",
+    feature4Title:"Төлем басымдығы", feature4Text:"Тәуекелдерді ескере отырып, ең шұғыл төлемдерді анықтау.",
+    feature5Title:"Жеткізушілерге хаттар", feature5Text:"Кешігу себебі мен төлем мерзімдері көрсетілген хат мәтінін дайындау.",
+    feature6Title:"Берешек журналы", feature6Text:"Ақпаратты Google Sheets кестесінде сақтау және жаңарту.",
+    howLabel:"04 / ЖҰМЫС ПРОЦЕСІ", howTitle:"Құжаттан дайын шешімге дейін",
+    howDescription:"Пайдаланушы жүйемен Telegram-бот арқылы жұмыс істейді. SmartTolem деректерді өңдеп, нәтиже береді.",
+    step1Title:"Құжатты жіберу", step1Text:"Пайдаланушы ботқа шотты, актіні немесе төлем құжатын жібереді.",
+    step2Title:"AI өңдеуі", step2Text:"Жасанды интеллект ақпаратты шығарып, құрылымдайды.",
+    step3Title:"Берешекті талдау", step3Text:"Жүйе мерзімдерді, қарыздарды және төлем басымдығын есептейді.",
+    step4Title:"Дайын нәтиже", step4Text:"Пайдаланушы есепті, ұсыныстарды және хат мәтінін алады.",
+    techLabel:"05 / ТЕХНОЛОГИЯЛАР", techTitle:"Жобаның технологиялық негізі",
+    techDescription:"Жобада деректерді өңдеу, автоматтандыру және пайдаланушымен байланыс құралдары қолданылады.",
+    tech1:"Пайдаланушы интерфейсі", tech2:"Құжаттарды талдау", tech3:"Логика және өңдеу", tech4:"Деректерді сақтау",
+    demoTitle:"SmartTolem жүйесін көріңіз",
+    demoDescription:"Жүйенің берешекті талдауға және жеткізушілермен жұмыс бойынша шешімдер дайындауға қалай көмектесетінін қараңыз.",
+    demoButton:"Демонстрацияны көру",
+    teamLabel:"06 / КОМАНДА", teamTitle:"Жоба туралы",
+    teamDescription:"SmartTolem — құрылыс компанияларының қаржылық бақылау процестеріне жасанды интеллектті енгізу жобасы.",
+    teamText:"Төлемдерді, берешекті және жеткізушілермен өзара жұмысты бақылауға арналған AI-шешім.",
+    footerText:"Барлық құқықтар қорғалған.", settingsTitle:"Жоба баптаулары",
+    botLabel:"Telegram-бот сілтемесі", contactLabel:"Команданың Telegram-ы",
+    settingsHint:"Басты беттегі батырма ботты ашуы үшін Telegram-ботыңыздың сілтемесін енгізіңіз.",
+    saveSettings:"Баптауларды сақтау", demoModalTitle:"SmartTolem демонстрациясы",
+    demoModalText:"SmartTolem берешек туралы ақпаратты қалай талдайтынының мысалы.",
+    demoResultTitle:"Талдау нәтижесі", demoResult1:"Жеткізуші: «СтройМатериал» ЖШС",
+    demoResult2:"Берешек сомасы: 1 250 000 ₸",
+    demoResult3:"Мәртебесі: мерзімі өткен төлем",
+    demoResult4:"Ұсыныс: жақын төлем жоспарына енгізу.",
+    closeButton:"Жабу", saved:"Баптаулар сақталды",
+    missingBot:"Алдымен баптауларға Telegram-бот сілтемесін енгізіңіз."
+},
+
+en: {
+    navProblem:"Problem", navSolution:"Solution", navFeatures:"Features",
+    navHow:"How it works", navTeam:"Team",
+    heroBadge:"AI PAYMENT MANAGEMENT SYSTEM",
+    heroTitle1:"Manage", heroTitle2:"payments", heroTitle3:"smarter",
+    heroDescription:"SmartTolem is an AI assistant for construction companies. Track outstanding debts, prioritize payments and maintain stable relationships with suppliers.",
+    heroButton:"Open Telegram bot", learnMore:"Learn more",
+    heroNote:"Convenient control of financial obligations",
+    dashTitle:"Financial dashboard", stat1:"Total outstanding debt",
+    stat1Change:"Current period", stat2:"Overdue payments",
+    stat2Change:"Require attention", dashListTitle:"Priority payments",
+    supplier1:"Construction materials supplier", date1:"Payment due: November 25",
+    supplier2:"Equipment supplier", date2:"Payment due: November 30",
+    highRisk:"High priority", mediumRisk:"Medium priority",
+    problemLabel:"01 / PROBLEM",
+    problemTitle:"Delayed payments affect the entire supply chain",
+    problemDescription:"Construction companies often face delayed payments from customers. This creates difficulties when paying suppliers.",
+    problem1Title:"Delayed incoming payments", problem1Text:"The customer does not pay for completed work on time.",
+    problem2Title:"Growing debt", problem2Text:"The company cannot pay supplier invoices on schedule.",
+    problem3Title:"Risk of supply interruption", problem3Text:"Suppliers may suspend material deliveries.",
+    chainTitle:"How does the problem happen?", chain1:"Construction work is completed",
+    chain2:"The customer delays payment", chain3:"The company delays supplier payments",
+    chain4:"Risk of supply interruptions appears",
+    solutionLabel:"02 / SOLUTION", solutionTitle:"One assistant for payment control",
+    solutionDescription:"SmartTolem uses artificial intelligence to process documents, analyze debt and prepare payment decisions.",
+    solutionCard1Title:"Document analysis", solutionCard1Text:"Recognition of invoices, completion certificates and payment documents.",
+    solutionCard2Title:"AI analysis", solutionCard2Text:"Extraction of amounts, dates, suppliers and other important information.",
+    solutionCard3Title:"Payment planning", solutionCard3Text:"Debt calculation, payment prioritization and deadline tracking.",
+    bannerTitle:"Less manual work — more control",
+    bannerText:"SmartTolem helps process information faster and make informed supplier payment decisions.",
+    featuresLabel:"03 / FEATURES", featuresTitle:"What can SmartTolem do?",
+    featuresDescription:"Key features for financial managers and procurement specialists.",
+    feature1Title:"Document intake", feature1Text:"Upload documents as PDFs, images or text messages.",
+    feature2Title:"Information recognition", feature2Text:"AI extracts amounts, dates, company names and payment terms.",
+    feature3Title:"Debt calculation", feature3Text:"Track debts, payment deadlines and overdue obligations.",
+    feature4Title:"Payment priorities", feature4Text:"Identify the most urgent payments while considering risks.",
+    feature5Title:"Supplier letters", feature5Text:"Prepare letters explaining delays and expected payment dates.",
+    feature6Title:"Debt register", feature6Text:"Save and update information in Google Sheets.",
+    howLabel:"04 / WORKFLOW", howTitle:"From document to actionable result",
+    howDescription:"Users interact with the system through a Telegram bot. SmartTolem processes the data and returns a result.",
+    step1Title:"Send a document", step1Text:"The user sends an invoice, certificate or payment document to the bot.",
+    step2Title:"AI processing", step2Text:"Artificial intelligence extracts and structures the information.",
+    step3Title:"Debt analysis", step3Text:"The system calculates deadlines, debts and payment priorities.",
+    step4Title:"Final result", step4Text:"The user receives a report, recommendations and a draft letter.",
+    techLabel:"05 / TECHNOLOGY", techTitle:"The technology behind the project",
+    techDescription:"The project uses tools for data processing, automation and user interaction.",
+    tech1:"User interface", tech2:"Document analysis", tech3:"Logic and processing", tech4:"Data storage",
+    demoTitle:"Explore SmartTolem",
+    demoDescription:"See how the system helps analyze debt and prepare supplier payment decisions.",
+    demoButton:"View demonstration",
+    teamLabel:"06 / TEAM", teamTitle:"About the project",
+    teamDescription:"SmartTolem is a project that brings artificial intelligence into the financial control processes of construction companies.",
+    teamText:"An AI solution for payment control, debt tracking and supplier communication.",
+    footerText:"All rights reserved.", settingsTitle:"Project settings",
+    botLabel:"Telegram bot link", contactLabel:"Team Telegram",
+    settingsHint:"Add your Telegram bot link so the main page button can open it.",
+    saveSettings:"Save settings", demoModalTitle:"SmartTolem demonstration",
+    demoModalText:"An example of how SmartTolem analyzes outstanding debt information.",
+    demoResultTitle:"Analysis result", demoResult1:"Supplier: StroyMaterial LLP",
+    demoResult2:"Outstanding debt: 1,250,000 KZT",
+    demoResult3:"Status: overdue payment",
+    demoResult4:"Recommendation: include in the next payment plan.",
+    closeButton:"Close", saved:"Settings saved",
+    missingBot:"Add your Telegram bot link in settings first."
+}
+};
+
+/* Язык */
+
+const languageSelect = document.getElementById("languageSelect");
+
+function setLanguage(language) {
+    const dict = translations[language] || translations.ru;
+
+    document.documentElement.lang = language === "kz" ? "kk" : language;
+
+    document.querySelectorAll("[data-i]").forEach(element => {
+        const key = element.getAttribute("data-i");
+        if (dict[key]) {
+            element.textContent = dict[key];
+        }
+    });
+
+    languageSelect.value = language;
+    localStorage.setItem("smarttolem-language", language);
+}
+
+languageSelect.addEventListener("change", event => {
+    setLanguage(event.target.value);
+});
+
+/* Настройки проекта */
+
+const defaultSettings = {
+    botUrl: "https://t.me/SmartTolemai_bot",
+    contactTelegram: "@vertex_team_dev"
+};
+
+function getSettings() {
+    try {
+        const savedSettings = JSON.parse(localStorage.getItem("smarttolem-settings") || "{}");
+        return {
+            ...defaultSettings,
+            ...savedSettings,
+            botUrl: savedSettings.botUrl || defaultSettings.botUrl
+        };
+    } catch {
+        return { ...defaultSettings };
+    }
+}
+
+function loadSettings() {
+    const settings = getSettings();
+
+    document.getElementById("botUrl").value = settings.botUrl;
+    document.getElementById("contactTelegram").value = settings.contactTelegram;
+}
+
+function saveSettings() {
+    const botUrl = document.getElementById("botUrl").value.trim();
+    const contactTelegram = document.getElementById("contactTelegram").value.trim();
+
+    if (botUrl && !/^https:\/\/t\.me\/[A-Za-z0-9_]+\/?$/.test(botUrl)) {
+        showToast("Укажите корректную ссылку вида https://t.me/your_bot");
+        return;
+    }
+
+    localStorage.setItem("smarttolem-settings", JSON.stringify({
+        botUrl,
+        contactTelegram
+    }));
+
+    updateTelegramButton();
+    closeModal("settingsModal");
+    showToast(translations[languageSelect.value].saved);
+}
+
+function updateTelegramButton() {
+    const settings = getSettings();
+    const button = document.getElementById("telegramButton");
+
+    if (settings.botUrl) {
+        button.href = settings.botUrl;
+        button.target = "_blank";
+    } else {
+        button.href = "#";
+        button.target = "_self";
+    }
+}
+
+document.getElementById("telegramButton").addEventListener("click", event => {
+    const settings = getSettings();
+
+    if (!settings.botUrl) {
+        event.preventDefault();
+        openModal("settingsModal");
+        showToast(translations[languageSelect.value].missingBot);
+    }
+});
+
+/* Модальные окна */
+
+function openModal(id) {
+    document.getElementById(id).classList.add("active");
+    document.body.style.overflow = "hidden";
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove("active");
+    document.body.style.overflow = "";
+}
+
+function overlayClose(event, id) {
+    if (event.target.id === id) {
+        closeModal(id);
+    }
+}
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        document.querySelectorAll(".modal-overlay.active").forEach(modal => {
+            closeModal(modal.id);
+        });
+    }
+});
+
+/* Уведомления */
+
+let toastTimer;
+
+function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2800);
+}
+
+/* Мобильное меню */
+
+const menuButton = document.getElementById("menuButton");
+const navLinks = document.getElementById("navLinks");
+
+menuButton.addEventListener("click", () => {
+    navLinks.classList.toggle("open");
+});
+
+navLinks.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+        navLinks.classList.remove("open");
+    });
+});
+
+/* Появление элементов при прокрутке */
+
+const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            revealObserver.unobserve(entry.target);
+        }
+    });
+}, {
+    threshold: 0.12
+});
+
+document.querySelectorAll(".reveal").forEach(element => {
+    revealObserver.observe(element);
+});
+
+/* Иконки */
+
+function refreshIcons() {
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+}
+
+/* Запуск */
+
+document.addEventListener("DOMContentLoaded", () => {
+    const savedLanguage = localStorage.getItem("smarttolem-language") || "ru";
+    setLanguage(savedLanguage);
+    loadSettings();
+    updateTelegramButton();
+    refreshIcons();
+});
+
+</script>
+</body>
+</html>
